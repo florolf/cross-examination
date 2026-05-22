@@ -8,7 +8,9 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from . import sigsum, tlog, witness, tiles
+from . import sigsum, tiles, tlog, witness
+
+import tlog_scales.tlog
 
 
 logger = logging.getLogger(__name__)
@@ -23,14 +25,14 @@ class Log:
         return f'Log(origin={self.api.origin}, size={self.size})'
 
     def submit(self, witness: witness.Witness) -> Optional[str]:
-        th = self.api.get_tree_head()
+        th = self.api.get_checkpoint()
         # always refresh cosignatures
         #if self.size == th.size:
         #    logger.debug('nothing to do for %s', th.origin)
         #    return None
 
         if self.size is None or self.size == th.size:
-            cp = tlog.ConsistencyProof(th.size, th.size, [])
+            cp = tlog_scales.tlog.ConsistencyProof(th.size, th.size, [])
         else:
             cp = self.api.get_consistency_proof(self.size, th.size)
 
@@ -45,7 +47,7 @@ class Log:
 
         logger.info('got size mismatch for %s, local %s, remote %d', th.origin, self.size, actual_size)
         if actual_size == 0:
-            cp = tlog.ConsistencyProof(0, th.size, [])
+            cp = tlog_scales.tlog.ConsistencyProof(0, th.size, [])
         else:
             cp = self.api.get_consistency_proof(actual_size, th.size)
 
@@ -90,10 +92,7 @@ def parse_config(path: Path) -> list[tuple[int, Log]]:
                 case ['sigsum', url, keyhash]:
                     log = Log(sigsum.SigsumLog(url, bytes.fromhex(keyhash)))
                 case ['tiles', origin, location]:
-                    if location.startswith('http://') or location.startswith('https://'):
-                        log = Log(tiles.Tiles(origin, tiles.HttpBackend(location)))
-                    else:
-                        log = Log(tiles.Tiles(origin, tiles.LocalBackend(Path(location))))
+                    log = Log(tiles.TilesLogAPI(origin, location))
                 case _:
                     logger.error(f'unsupported log type {log_def[0]}')
                     continue

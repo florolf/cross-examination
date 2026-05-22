@@ -3,9 +3,9 @@
 import logging
 
 from . import utils
-from .tlog import TreeHead, ConsistencyProof
 from .utils import b64enc
 
+from tlog_scales.tlog import Checkpoint, ConsistencyProof
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,7 @@ class Witness:
         self.endpoint = endpoint
         self.session = utils.make_session()
 
-    def add_checkpoint(self, th: TreeHead, cp: ConsistencyProof) -> int|str:
+    def add_checkpoint(self, th: Checkpoint, cp: ConsistencyProof) -> int|str:
         body = ''
 
         body += f'old {cp.old_size}\n'

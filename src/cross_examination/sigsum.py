@@ -4,7 +4,8 @@ import time
 from collections import defaultdict
 
 from . import utils
-from .tlog import TreeHead, ConsistencyProof, NoteSignature
+
+from tlog_scales import tlog, signing
 
 def parse_ascii(doc: str) -> dict[str, list[list[str]]]:
     out = defaultdict(list)
@@ -49,7 +50,7 @@ class SigsumLog:
             resp.raise_for_status()
             return resp.text
 
-    def get_tree_head(self) -> TreeHead:
+    def get_checkpoint(self) -> tlog.Checkpoint:
         ascii_ = self.do_request('get-tree-head')
         data = parse_ascii(ascii_)
 
@@ -63,17 +64,18 @@ class SigsumLog:
 
         signature = bytes.fromhex(data['signature'][0][0])
 
-        return TreeHead(
+        return tlog.Checkpoint(
             f"sigsum.org/v1/tree/{self.key_hash.hex()}",
-            [NoteSignature(self.origin, self.vkey_id, signature)],
             size,
-            root_hash)
+            root_hash,
+            [signing.NoteSignature(self.origin, self.vkey_id, signature)],
+        )
 
-    def get_consistency_proof(self, old_size: int, new_size: int) -> ConsistencyProof:
+    def get_consistency_proof(self, old_size: int, new_size: int) -> tlog.ConsistencyProof:
         ascii_ = self.do_request('get-consistency-proof', old_size, new_size)
         proof = parse_ascii(ascii_)
 
-        return ConsistencyProof(
+        return tlog.ConsistencyProof(
             old_size,
             new_size,
             [bytes.fromhex(x[0]) for x in proof['node_hash']]
