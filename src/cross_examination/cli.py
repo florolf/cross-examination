@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from . import sigsum, tiles, tlog, witness
+from . import tlog, witness
 
 import tlog_scales.tlog
 
@@ -90,9 +90,9 @@ def parse_config(path: Path) -> list[tuple[int, Log]]:
             interval, *log_def = line.split()
             match log_def:
                 case ['sigsum', url, keyhash]:
-                    log = Log(sigsum.SigsumLog(url, bytes.fromhex(keyhash)))
+                    log = Log(tlog.SigsumLog(url, bytes.fromhex(keyhash)))
                 case ['tiles', origin, location]:
-                    log = Log(tiles.TilesLogAPI(origin, location))
+                    log = Log(tlog.TilesLogAPI(origin, location))
                 case _:
                     logger.error(f'unsupported log type {log_def[0]}')
                     continue
