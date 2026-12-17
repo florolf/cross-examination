@@ -49,7 +49,7 @@ class Log:
                 self.size = th.size
                 return result
 
-        logger.info('got size mismatch for %s, local %s, remote %d', th.origin, self.size, actual_size)
+        logger.info('got size mismatch for %s, tree %s, local %s, remote %d', th.origin, th.size, self.size, actual_size)
         if actual_size == 0:
             cp = tlog_scales.tlog.ConsistencyProof(0, th.size, [])
         else:
