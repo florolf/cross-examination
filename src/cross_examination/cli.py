@@ -5,6 +5,7 @@ import logging
 import time
 import heapq
 import json
+import shlex
 from pathlib import Path
 from typing import Optional
 
@@ -87,12 +88,14 @@ def parse_config(path: Path) -> list[tuple[int, Log]]:
             if line.startswith('#'):
                 continue
 
-            interval, *log_def = line.split()
+            interval, *log_def = shlex.split(line)
             match log_def:
                 case ['sigsum', url, keyhash]:
                     log = Log(tlog.SigsumLog(url, bytes.fromhex(keyhash)))
                 case ['tiles', origin, location]:
                     log = Log(tlog.TilesLogAPI(origin, location))
+                case ['gosum', origin, location]:
+                    log = Log(tlog.GoSumDBAPI(origin, location))
                 case _:
                     logger.error(f'unsupported log type {log_def[0]}')
                     continue

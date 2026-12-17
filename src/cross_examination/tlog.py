@@ -28,6 +28,33 @@ class TilesLogAPI:
         return self.reader.get_consistency_proof(old_size, new_size)
 
 
+class GoSumDBAPI:
+    class SumDBAdapter:
+        def __init__(self, backend: backend.TilesBackend):
+            self.backend = backend
+
+        def get(self, *path: str) -> bytes | None:
+            if path[0] == 'checkpoint':
+                return self.backend.get('latest')
+            elif path[0] == 'tile':
+                return self.backend.get('tile', '8', *path[1:])
+            else:
+                raise ValueError(f'unsupported path {path}')
+
+
+    def __init__(self, origin: str, location: str):
+        self.origin = origin
+        self.reader = reader.TilesReader(
+            self.SumDBAdapter(backend.make_backend(location))
+        )
+
+    def get_checkpoint(self) -> tlog.Checkpoint:
+        return self.reader.get_checkpoint()
+
+    def get_consistency_proof(self, old_size: int, new_size: int) -> tlog.ConsistencyProof:
+        return self.reader.get_consistency_proof(old_size, new_size)
+
+
 class SigsumLog:
     def __init__(self, endpoint: str, pubkey: bytes):
         self.endpoint = endpoint
