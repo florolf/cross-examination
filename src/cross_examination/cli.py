@@ -35,6 +35,9 @@ class Log:
         if self.size is None or self.size == th.size:
             cp = tlog_scales.tlog.ConsistencyProof(th.size, th.size, [])
         else:
+            if self.size > th.size:
+                return
+
             cp = self.api.get_consistency_proof(self.size, th.size)
 
         result = witness.add_checkpoint(th, cp)
@@ -50,6 +53,9 @@ class Log:
         if actual_size == 0:
             cp = tlog_scales.tlog.ConsistencyProof(0, th.size, [])
         else:
+            if actual_size > th.size:
+                return
+
             cp = self.api.get_consistency_proof(actual_size, th.size)
 
         result = witness.add_checkpoint(th, cp)
